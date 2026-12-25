@@ -38,7 +38,8 @@ EXCLUDE = re.compile(
     r"\b(?:assistants?|assoc(?:iate)?s?|asst|advanced practice|midlevel|nurs\w+|"
     r"np|pa|aprn|app|crna|rn|lpn|cna|fnp|pharmacist|dentist|veterinar\w*|"
     r"psychologist|scribe|technician|tech|liaison|recruit\w*|support|relations|"
-    r"coordinator|specialist representative|administration|administrative|analyst|"
+    r"managers?|executives?|sonograph\w*|fellows?(?:hip)?|trainees?|residents?(?! faculty)|"
+    r"coordinator|representative|administration|administrative|analyst|"
     r"coding|coder|billing|sales|strategy|legal|review\w*|trainer|ai|llm|"
     r"artificial intelligence|evaluation|data annotation|veterans affairs|army|navy|air force)\b", re.I)
 # Restrict outgoing links to recognizable recruitment platforms.
@@ -72,8 +73,16 @@ def field(value, limit):
 
 
 def listing(row, today, headcount):
+    if not headcount and (
+        any(row.get(k) for k in ("expired","stale","closed","is_expired","is_stale","is_closed"))
+        or row.get("active") is False or row.get("is_active") is False
+        or str(row.get("status", "")).lower() in {"expired","stale","closed","inactive","removed"}
+    ):
+        return None
     title, company = field(row["title"], 180), field(row["company"], 120)
     location = field(row["locations" if headcount else "location"] or "", 200)
+    if location.count("(") != location.count(")"):
+        location = ""
     url = row["apply_url" if headcount else "source_url"]
     if not company or not PHYSICIAN.search(title) or EXCLUDE.search(title) or re.search(
             r"\b(?:veterans affairs|army|navy|air force|department of|state of|county of)\b", company, re.I):
@@ -128,6 +137,11 @@ def run(folder, today, fetch=download):
         try:
             unique = {}
             for row in provider(fetch, today):
+                required = ("title", "company", "apply_url" if name == "headcount" else "source_url")
+                place = row.get("locations" if name == "headcount" else "location")
+                if not all(isinstance(row[k], str) for k in required) or (
+                        place is not None and not isinstance(place, str)):
+                    raise ValueError("listing schema")
                 try:
                     item = listing(row, today, name == "headcount")
                 except (ValueError, TypeError, AttributeError):
