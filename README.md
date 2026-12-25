@@ -13,7 +13,7 @@ The board samples are limited, overlap and can be concentrated in one employer o
 
 ## Update process
 
-GitHub Actions targets 13:30 UTC daily on the standard public Linux runner. A manual run is available. The public repository, main branch and activation flag are required. The runner uses its built-in temporary write permission only for this repository. Readers need no key. No external packages, paid services or application credentials.
+GitHub Actions targets 12:17 UTC daily on the standard public Linux runner. A manual run is available. The public repository, main branch and activation flag are required. The runner uses its built-in temporary write permission only for this repository. Readers need no key. No external packages, paid services or application credentials.
 
 The checked date is UTC. Federal open and close dates use Eastern time. A failed update keeps the previous date. Ignore jobs after 48 hours and recheck the employer directly. Check each source independently. Scheduling can be delayed.
 
